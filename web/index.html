@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ede7da" />
+    <title>PlaidSpare　格纹余地</title>
+    <style>
+      /* design.css */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="46" height="46" rx="7" fill="#8c332e" />
+          <path d="M3 11H45M3 37H45M11 3V45M37 3V45" stroke="#e99e79" stroke-width="4" />
+          <path stroke="#fff5d9" stroke-width="2" d="M2 18H46M2 30H46M18 2V46M30 2V46" />
+          <path d="M24 13L35 24L24 35L13 24Z" fill="#fff4d8" /></svg
+        >PlaidSpare <span>格纹余地</span>
+      </div>
+      <nav>
+        <button id="help">原理</button><button id="open">打开方案</button
+        ><input type="file" id="upload" accept=".json" hidden /><button id="save" class="dark">
+          保存方案 ↓
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <small>PATTERN ROOM　/　01</small>
+          <h1>给第二片，留个备选。</h1>
+          <p>从余布上裁一对同花口袋。先确认 A，再从 B 和 C 里选一片。</p>
+        </div>
+        <div class="samples">
+          <label for="example">试一块布样</label
+          ><select id="example">
+            <option value="0">01　松林格 · 旧衬衣</option>
+            <option value="1">02　莓果格 · 裙摆</option>
+            <option value="2">03　靛蓝格 · 窄条布</option>
+            <option value="3">自定义布料</option>
+          </select>
+        </div>
+      </div>
+      <div class="studio">
+        <section class="board">
+          <div class="tools">
+            <div class="switch" id="tools">
+              <button id="simulate" data-tool="spot" aria-pressed="true">试放新污渍</button
+              ><button data-tool="paint" id="paint">标记瑕疵</button
+              ><button data-tool="erase" id="erase">擦除</button>
+            </div>
+            <button id="undo" title="撤回上一次标记或参数修改">↶ 撤销</button
+            ><button id="clear">清空瑕疵</button>
+          </div>
+          <div class="stage">
+            <canvas
+              id="fabric"
+              aria-label="按厘米绘制的布料，可点击试放一处污渍，或切换工具标记已知瑕疵"
+            ></canvas>
+          </div>
+          <div class="key">
+            <span><i></i>第一片</span><span><i></i>第二片</span><span><i></i>备用位置</span
+            ><span><i></i>已知瑕疵</span><b id="dimensions"></b>
+          </div>
+        </section>
+        <aside>
+          <section class="plan">
+            <div class="switch" id="modes">
+              <button data-mode="chosen" id="reserve" aria-pressed="true">留有备选</button
+              ><button data-mode="compact" id="compact">最省长度</button>
+            </div>
+            <div class="bill">
+              <div>
+                <p>最少需用布长</p>
+                <strong id="length"></strong><span> cm</span>
+              </div>
+              <div class="badge" id="badge"></div>
+            </div>
+            <div id="message"></div>
+            <p class="slip"><span>左上角坐标　/　cm</span><span>横向 × 纵向</span></p>
+            <div id="pieces"></div>
+            <div class="exports">
+              <button id="pin" aria-pressed="false">锁定 A</button
+              ><button class="wide" id="svg">原尺寸 SVG 排版图 ↓</button>
+            </div>
+          </section>
+          <section class="adjust">
+            <div class="line">
+              <h2>布料与裁片</h2>
+              <span>1 格 = 1 cm</span>
+            </div>
+            <form id="params">
+              <label>布料　宽<input type="number" step="1" min="6" max="160" id="W" required /></label
+              ><label>长<input type="number" step="1" min="6" max="220" id="H" required /></label>
+              <label>裁片　宽<input type="number" step="1" min="2" max="160" id="w" required /></label
+              ><label>长<input type="number" step="1" min="2" max="220" id="h" required /></label>
+              <label>格纹　横周期<input type="number" step="1" min="1" max="160" id="rx" required /></label
+              ><label>纵周期<input type="number" step="1" min="1" max="220" id="ry" required /></label>
+              <label>新污渍　边长<input type="number" step="1" min="1" max="30" id="k" required /></label
+              ><button class="dark">重新排版</button>
+            </form>
+            <p id="error" role="alert"></p>
+            <p>裁片尺寸包含缝份。格纹周期填完整重复距离。缩小布幅会移除边界外标记，可撤销。</p>
+          </section>
+        </aside>
+        <section class="lab">
+          <div class="labicon" aria-hidden="true">✣</div>
+          <div>
+            <h2 id="labTitle">模拟新污渍</h2>
+            <p id="status" role="status"></p>
+          </div>
+          <div class="actions">
+            <button id="tryBad">试放在 B</button><button id="resetSpot">移除</button>
+          </div>
+        </section>
+      </div>
+      <footer><span id="stats"></span><span>PLAIDSPARE　/　0.1.0　·　在本机计算</span></footer>
+    </main>
+    <dialog id="guide">
+      <button id="close">关闭</button><small>FIELD NOTES</small>
+      <h2>裁前先量布</h2>
+      <p>
+        从左上角开始，横向向右、纵向向下量距。按整厘米向下取可用布幅，向上取含缝份裁片尺寸，标记瑕疵覆盖的所有格子，必要时扩大禁用区域。请先确认
+        A 完好，裁完 A 之后才使用备用位置。
+      </p>
+      <p>
+        各裁片方向固定，左上角相差横纵周期的整数倍。画面格纹只示意周期。布料拉伸、歪斜、斜纹和非整数周期需另行处理。单方向条纹在另一方向填
+        1。
+      </p>
+      <p>
+        留有备选模式找到满足要求的最短布长，再选保障范围最大的布局。如果目标太大，优先保住能达到的最大范围。最省长度模式先把布长压到最短。
+      </p>
+      <p>
+        新污渍按其触及的最小整格外框计算。假设只发现一处，横纵都至多 K 格。只要 B 和 C
+        在某方向的最近格相距至少 K，污渍就无法同时碰到两处。允许外框跨过已取走的
+        A。两处独立新瑕疵不在保证内。
+      </p>
+      <p>
+        蓝图包含两个候选位置，只取其中一个。缩放打印前请先核对尺寸。JSON
+        保存几何参数与已知瑕疵，打开时自动重新求解。锁定 A
+        后，只能模拟新污渍。保存的方案也会保留锁定状态和当前模拟位置。
+      </p>
+    </dialog>
+    <script>
+      /* core.js */
+    </script>
+    <script>
+      /* cloth.js */
+    </script>
+    <script>
+      /* app.js */
+    </script>
+  </body>
+</html>
